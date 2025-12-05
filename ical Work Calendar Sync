@@ -1,0 +1,637 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -176,
+        464
+      ],
+      "id": "296d85c2-e7d0-402c-bed8-c42642406f65",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "fromIcs",
+        "destinationKey": "outpd",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        48,
+        368
+      ],
+      "id": "c03492dc-3288-48b4-9a6f-726d0b0aa493",
+      "name": "Extract from File",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "outpd.events",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        272,
+        368
+      ],
+      "id": "c6c2542c-0c98-449d-80f2-0a95dfe3045e",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "url": "https://",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -176,
+        272
+      ],
+      "id": "2ad1c27a-799d-4f14-a10d-b6ff4b1cd486",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "operation": "fromIcs",
+        "destinationKey": "outpd",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        48,
+        544
+      ],
+      "id": "7f28ceb1-cb3e-4f3a-b7f5-9840eb7efa77",
+      "name": "Extract from File1",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "outpd.events",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        272,
+        512
+      ],
+      "id": "bf8de02b-f733-450f-8d6b-f8a482e7c2c2",
+      "name": "Split Out1"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Work"
+        },
+        "start": "={{ $json.start.date }}",
+        "end": "={{ $json.end.date }}",
+        "additionalFields": {
+          "description": "={{ $json.summary }}\nDuration: {{ $json.Duration.hours }}.{{ $json.Duration.minutes }}",
+          "location": "={{ $json.location }}",
+          "showMeAs": "opaque",
+          "summary": "=Work - {{ $json.Workplace }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        1280,
+        432
+      ],
+      "id": "03e8182e-0e21-4e8d-b277-5f899f06e739",
+      "name": "Create an event",
+      "notesInFlow": false,
+      "credentials": {
+      }
+    },
+    {
+      "parameters": {
+        "operation": "formatDate",
+        "date": "={{ $json.start.date }}",
+        "format": "custom",
+        "customFormat": "yyyy-mm-dd-hh:mm",
+        "outputFieldName": "formatdate2",
+        "options": {
+          "includeInputFields": true
+        }
+      },
+      "type": "n8n-nodes-base.dateTime",
+      "typeVersion": 2,
+      "position": [
+        928,
+        432
+      ],
+      "id": "6a71dd85-878c-4545-8325-7711b27d91ae",
+      "name": "Format Date & Time"
+    },
+    {
+      "parameters": {
+        "operation": "getTimeBetweenDates",
+        "startDate": "={{ $json.start.date }}",
+        "endDate": "={{ $json.end.date }}",
+        "units": [
+          "hour",
+          "minute"
+        ],
+        "outputFieldName": "Duration",
+        "options": {
+          "includeInputFields": true
+        }
+      },
+      "type": "n8n-nodes-base.dateTime",
+      "typeVersion": 2,
+      "position": [
+        768,
+        432
+      ],
+      "id": "e8af3901-0b14-4521-9e39-d5899e86eb48",
+      "name": "Shift Duration"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        608,
+        432
+      ],
+      "id": "ba609b9b-1c0a-48bd-a569-3ecd6c991f5e",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "operation": "rowNotExists",
+        "dataTableId": {
+          "__rl": true,
+          "value": "D2WBIqcWuMp6XUe6",
+          "mode": "list",
+          "cachedResultName": "Work Schedule",
+          "cachedResultUrl": "/projects/ySQ8LQn4d7wOIwFQ/datatables/table"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "start_time",
+              "keyValue": "={{ $json.start.date }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        432
+      ],
+      "id": "ba7f750d-24bf-430c-80c1-71409945f052",
+      "name": "If row does not exist"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "D2WBIqcWuMp6XUe6",
+          "mode": "list",
+          "cachedResultName": "Work Schedule",
+          "cachedResultUrl": "/projects/ySQ8LQn4d7wOIwFQ/datatables/table"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "start_time": "={{ $json.start.date }}",
+            "location": "={{ $json.location }}",
+            "Workplace": "={{ $json.Workplace }}",
+            "end_time": "={{ $json.end.date }}",
+            "cal_id": "={{ $json.cal_id[0] }}",
+            "removed": "={{ false }}",
+            "duration": "={{ $json.Duration.hours }}.{{ $json.Duration.minutes }}",
+            "position": "={{ $json.summary }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "removed",
+              "displayName": "removed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Workplace",
+              "displayName": "Workplace",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "position",
+              "displayName": "position",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "start_time",
+              "displayName": "start_time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "end_time",
+              "displayName": "end_time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "duration",
+              "displayName": "duration",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "location",
+              "displayName": "location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "cal_id",
+              "displayName": "cal_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1792,
+        592
+      ],
+      "id": "9b4119fb-525c-45b9-afcb-3d37a1daec15",
+      "name": "Insert row"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6e0f97ea-f2ef-4be9-8dd7-a6f4145fffef",
+              "name": "Workplace",
+              "value": "Brews",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        432,
+        512
+      ],
+      "id": "8a8e017b-0dd7-4383-a522-082aceedd1bd",
+      "name": "Add Workplace - Brews"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6e0f97ea-f2ef-4be9-8dd7-a6f4145fffef",
+              "name": "Workplace",
+              "value": "SRC",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        432,
+        368
+      ],
+      "id": "1cad3a90-099f-4d9f-a890-09ed100d70cd",
+      "name": "Add Workplace - SRC"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -400,
+        368
+      ],
+      "id": "fa881fe1-947c-424d-ba2d-ccbc2cacf732",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "id",
+              "renameField": true,
+              "outputFieldName": "cal_id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        432
+      ],
+      "id": "f5e62ae1-a8fd-4699-b991-ecd870fad8a7",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1568,
+        592
+      ],
+      "id": "2a34a1de-79d5-4ae8-8907-e7a1441fe330",
+      "name": "Merge1"
+    }
+  ],
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Extract from File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Add Workplace - SRC",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File1": {
+      "main": [
+        [
+          {
+            "node": "Split Out1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out1": {
+      "main": [
+        [
+          {
+            "node": "Add Workplace - Brews",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Date & Time": {
+      "main": [
+        [
+          {
+            "node": "If row does not exist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shift Duration": {
+      "main": [
+        [
+          {
+            "node": "Format Date & Time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Shift Duration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If row does not exist": {
+      "main": [
+        [
+          {
+            "node": "Create an event",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Insert row": {
+      "main": [
+        []
+      ]
+    },
+    "Add Workplace - Brews": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Add Workplace - SRC": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "aec50694c1b41733c4b1af057a6484cc00ccbb794a5f183113c6465f9a38f862"
+  }
+}
